@@ -248,7 +248,7 @@ class AutomoxConnector(BaseConnector):
             self.summary_key = summary_key
 
     def __init__(self):
-        super(AutomoxConnector, self).__init__()
+        super().__init__()
 
         self._page_limit = None
         self._headers = None
@@ -346,7 +346,7 @@ class AutomoxConnector(BaseConnector):
         except Exception as e:
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {str(e)}"
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
                 ),
                 None,
             )
@@ -408,7 +408,7 @@ class AutomoxConnector(BaseConnector):
         except Exception as e:
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, f"Error Connecting to server. Details: {str(e)}"
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
                 ),
                 resp_json,
             )
@@ -713,9 +713,9 @@ class AutomoxConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS)
 
         except Exception as e:
-            self.debug_print(f"Exception occurred: {str(e)}")
+            self.debug_print(f"Exception occurred: {e!s}")
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error finding devices by IP address: {str(e)}"
+                phantom.APP_ERROR, f"Error finding devices by IP address: {e!s}"
             )
 
     def _handle_get_device_by_hostname_impl(self, action: AutomoxAction) -> int:
@@ -762,9 +762,9 @@ class AutomoxConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS)
 
         except Exception as e:
-            self.debug_print(f"Exception occurred: {str(e)}")
+            self.debug_print(f"Exception occurred: {e!s}")
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error finding devices by hostname: {str(e)}"
+                phantom.APP_ERROR, f"Error finding devices by hostname: {e!s}"
             )
 
     def _handle_update_device_impl(self, action: AutomoxAction):
@@ -866,18 +866,18 @@ class AutomoxConnector(BaseConnector):
                 formatted_user["name"] = f"{user['firstname']} {user['lastname']}"
 
             # Format organizations with their IDs
-            if "orgs" in user and user["orgs"]:
+            if user.get("orgs"):
                 org_names = [f"{org['name']} ({org['id']})" for org in user["orgs"]]
                 formatted_user["orgs_formatted"] = ", ".join(org_names)
 
             # Format RBAC roles if present
-            if "rbac_roles" in user and user["rbac_roles"]:
+            if user.get("rbac_roles"):
                 role_info = [
                     f"{role['name']} ({role['organization_id']})" for role in user["rbac_roles"]
                 ]
                 formatted_user["rbac_roles_formatted"] = ", ".join(role_info)
 
-            if "tags" in user and user["tags"]:
+            if user.get("tags"):
                 formatted_user["tags"] = ", ".join(user["tags"])
 
             action_result.add_data(formatted_user)
@@ -1322,7 +1322,7 @@ if __name__ == "__main__":
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
-            print(f"Unable to get session id from the platform. Error: {str(e)}")
+            print(f"Unable to get session id from the platform. Error: {e!s}")
             exit(1)
 
     with open(args.input_test_json) as f:
