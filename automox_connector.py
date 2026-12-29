@@ -62,12 +62,8 @@ class Params:
         if query_params is None:
             query_params = {}
 
-        self._query_params = (
-            query_params  # {"description": "Query parameters for the API request"}
-        )
-        self._path_params = (
-            path_params  # {"description": "Path parameters for the API request"}
-        )
+        self._query_params = query_params  # {"description": "Query parameters for the API request"}
+        self._path_params = path_params  # {"description": "Path parameters for the API request"}
         self._aux_params = dict(
             kwargs
         )  # {"description": "Additional parameters for the API request"}
@@ -158,9 +154,7 @@ class AutomoxConnector(BaseConnector):
                 # init params
                 processed_params = {}
 
-                param_mappings = {
-                    "org_id": "o"
-                }  # Map org_id to o since that's what the API uses
+                param_mappings = {"org_id": "o"}  # Map org_id to o since that's what the API uses
 
                 # Extract path parameters from input param if they exist
                 if "params" in action_config:
@@ -174,9 +168,7 @@ class AutomoxConnector(BaseConnector):
                     # Handle query parameters if defined
                     if "query_params" in action_config["params"]:
                         processed_params["query_params"] = {
-                            param_mappings.get(key, key): param[
-                                key
-                            ]  # Use mapped name if exists
+                            param_mappings.get(key, key): param[key]  # Use mapped name if exists
                             for key in action_config["params"]["query_params"]
                             if key in param
                         }
@@ -200,12 +192,8 @@ class AutomoxConnector(BaseConnector):
                     fetch_function=getattr(self, action_config.get("fetch_function"))
                     if action_config.get("fetch_function")
                     else None,
-                    fetch_function_method=action_config.get(
-                        "fetch_function_method", "get"
-                    ),
-                    params=Params(**processed_params)
-                    if processed_params
-                    else Params(**param),
+                    fetch_function_method=action_config.get("fetch_function_method", "get"),
+                    params=Params(**processed_params) if processed_params else Params(**param),
                     summary_key=action_config.get("summary_key"),
                 )
 
@@ -285,9 +273,7 @@ class AutomoxConnector(BaseConnector):
     # Helper functions
 
     def _get_endpoint(self, action: AutomoxAction) -> str:
-        return self._build_url_for_action(
-            base_endpoint=action.base_endpoint, action=action
-        )
+        return self._build_url_for_action(base_endpoint=action.base_endpoint, action=action)
 
     def _build_url_for_action(self, base_endpoint: str, action: AutomoxAction) -> str:
         """
@@ -308,9 +294,7 @@ class AutomoxConnector(BaseConnector):
                 if placeholder in base_endpoint:
                     base_endpoint = base_endpoint.replace(placeholder, safe_value)
                 else:
-                    self.debug_print(
-                        f"Warning: Path param key '{key}' not found in endpoint."
-                    )
+                    self.debug_print(f"Warning: Path param key '{key}' not found in endpoint.")
 
         # Filter out None or empty values from query parameters
         if query_params:
@@ -326,9 +310,7 @@ class AutomoxConnector(BaseConnector):
         return full_url
 
     @staticmethod
-    def _process_empty_response(
-        response: requests.Response, action_result: ActionResult
-    ) -> RetVal:
+    def _process_empty_response(response: requests.Response, action_result: ActionResult) -> RetVal:
         if response.status_code in [200, 204]:
             return RetVal(phantom.APP_SUCCESS, {})
 
@@ -340,9 +322,7 @@ class AutomoxConnector(BaseConnector):
         )
 
     @staticmethod
-    def _process_html_response(
-        response: requests.Response, action_result: ActionResult
-    ) -> RetVal:
+    def _process_html_response(response: requests.Response, action_result: ActionResult) -> RetVal:
         status_code = response.status_code
 
         try:
@@ -360,9 +340,7 @@ class AutomoxConnector(BaseConnector):
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     @staticmethod
-    def _process_json_response(
-        r: requests.Response, action_result: ActionResult
-    ) -> RetVal:
+    def _process_json_response(r: requests.Response, action_result: ActionResult) -> RetVal:
         try:
             resp_json = r.json()
         except Exception as e:
@@ -380,9 +358,7 @@ class AutomoxConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _process_response(
-        self, r: requests.Response, action_result: ActionResult
-    ) -> RetVal:
+    def _process_response(self, r: requests.Response, action_result: ActionResult) -> RetVal:
         if hasattr(action_result, "add_debug_data"):
             action_result.add_debug_data({"r_status_code": r.status_code})
             action_result.add_debug_data({"r_text": r.text})
@@ -416,9 +392,7 @@ class AutomoxConnector(BaseConnector):
             request_func = getattr(requests, method)
         except AttributeError:
             return RetVal(
-                action_result.set_status(
-                    phantom.APP_ERROR, f"Invalid method: {method}"
-                ),
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"),
                 resp_json,
             )
 
@@ -475,9 +449,7 @@ class AutomoxConnector(BaseConnector):
 
             # If we receive exact the limit, check for next page
             if len(response) == self._page_limit:
-                self.debug_print(
-                    "Got full page per page limit, checking for next page..."
-                )
+                self.debug_print("Got full page per page limit, checking for next page...")
                 paginated_params = self.next_page(paginated_params)  # get the next page
                 self.debug_print(f"Next page params: {paginated_params.to_dict()}")
                 continue
@@ -505,9 +477,7 @@ class AutomoxConnector(BaseConnector):
 
         return Params(query_params=query_params, path_params=params.get_path_params())
 
-    def _get_total_device_count(
-        self, endpoint: str, action_result: ActionResult
-    ) -> int:
+    def _get_total_device_count(self, endpoint: str, action_result: ActionResult) -> int:
         ret_val, response = self._make_rest_call(
             endpoint=endpoint,
             action_result=action_result,
@@ -516,9 +486,7 @@ class AutomoxConnector(BaseConnector):
         )
 
         if phantom.is_fail(ret_val):
-            raise Exception(
-                f"Failed to get total device count: {action_result.get_message()}"
-            )
+            raise Exception(f"Failed to get total device count: {action_result.get_message()}")
 
         return response[0].get("total_count", 0)
 
@@ -579,10 +547,7 @@ class AutomoxConnector(BaseConnector):
 
                 if attr_value is None:
                     continue
-                if (
-                    isinstance(attr_value, str)
-                    and attr_value.casefold() == value.casefold()
-                ):
+                if isinstance(attr_value, str) and attr_value.casefold() == value.casefold():
                     matches.append(device)
                     break
                 if isinstance(attr_value, list) and value.lower() in (
@@ -625,9 +590,7 @@ class AutomoxConnector(BaseConnector):
         paginated_params = self.first_page(params)
 
         for current_page in range(max_pages):
-            self.debug_print(
-                f"Fetching devices with params: {paginated_params.to_dict()}"
-            )
+            self.debug_print(f"Fetching devices with params: {paginated_params.to_dict()}")
 
             ret_val, devices = self._make_rest_call(
                 endpoint=endpoint,
@@ -637,9 +600,7 @@ class AutomoxConnector(BaseConnector):
             )
 
             if phantom.is_fail(ret_val):
-                self.debug_print(
-                    f"Failed to get devices: {action_result.get_message()}"
-                )
+                self.debug_print(f"Failed to get devices: {action_result.get_message()}")
                 raise Exception(f"Failed to get devices: {action_result.get_message()}")
 
             page_matches = self._find_matching_devices(devices, attributes, value)
@@ -672,9 +633,7 @@ class AutomoxConnector(BaseConnector):
         # Include POST body if fetch_function_method is POST
         if action.fetch_function_method.lower() == "post":
             fetch_function_kwargs["method"] = "post"
-            fetch_function_kwargs["data"] = json.dumps(
-                action.params.get_aux_param_by_key("body")
-            )
+            fetch_function_kwargs["data"] = json.dumps(action.params.get_aux_param_by_key("body"))
 
         # Do a DELETE if fetch_function_method is DELETE
         if action.fetch_function_method.lower() == "delete":
@@ -729,9 +688,7 @@ class AutomoxConnector(BaseConnector):
 
             # If no matches found with public IP, try private IPs
             if not matches:
-                self.save_progress(
-                    "No devices found using public IP. Trying private IPs..."
-                )
+                self.save_progress("No devices found using public IP. Trying private IPs...")
                 matches = self.find_devices_by_attribute_with_value(
                     endpoint=endpoint,
                     attributes=["ip_addrs_private"],
@@ -916,8 +873,7 @@ class AutomoxConnector(BaseConnector):
             # Format RBAC roles if present
             if "rbac_roles" in user and user["rbac_roles"]:
                 role_info = [
-                    f"{role['name']} ({role['organization_id']})"
-                    for role in user["rbac_roles"]
+                    f"{role['name']} ({role['organization_id']})" for role in user["rbac_roles"]
                 ]
                 formatted_user["rbac_roles_formatted"] = ", ".join(role_info)
 
@@ -948,9 +904,7 @@ class AutomoxConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(action.params.to_dict()))
         endpoint = self._get_endpoint(action)
 
-        device_id = action.params.get_aux_param_by_key(
-            "device_id"
-        )  # Get device_id from aux params
+        device_id = action.params.get_aux_param_by_key("device_id")  # Get device_id from aux params
 
         body = {"action": "remediateAll", "serverId": device_id}
 
