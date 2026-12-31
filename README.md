@@ -4,7 +4,7 @@ Publisher: Automox <br>
 Connector Version: 2.0.0 <br>
 Product Vendor: Automox <br>
 Product Name: Automox <br>
-Minimum Product Version: 6.3.1.178
+Minimum Product Version: 7.0.0
 
 Automox is the IT automation platform for modern organizations. Utilizing this app allows for the orchestration of IT operations such as device management, triggering remote
 outcomes on endpoints, and basic Automox platform administration

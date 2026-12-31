@@ -7,7 +7,7 @@
     "logo": "automox_light_mode.svg",
     "logo_dark": "automox_dark_mode.svg",
     "product_name": "Automox",
-    "python_version": "3",
+    "python_version": "3.9, 3.13",
     "product_version_regex": ".*",
     "publisher": "Automox",
     "contributors": [
@@ -23,7 +23,7 @@
     "utctime_updated": "2026-07-31T17:00:25.015250Z",
     "package_name": "phantom_automox",
     "main_module": "automox_connector.py",
-    "min_phantom_version": "6.3.1.178",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
     "configuration": {
         "ax_console_api_key": {
