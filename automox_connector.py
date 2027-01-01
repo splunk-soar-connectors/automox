@@ -1,4 +1,4 @@
-# File: automox_connector.py
+# This source file is automox_connector.py.
 #
 # Copyright (c) Automox, 2025-2026
 #

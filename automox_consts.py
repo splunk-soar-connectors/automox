@@ -1,4 +1,4 @@
-# File: automox_consts.py
+# This source file is automox_consts.py.
 #
 # Copyright (c) Automox, 2025-2026
 #
